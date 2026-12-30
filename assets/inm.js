@@ -169,16 +169,16 @@
   function input() {
     const l = data.laporan[bulan] || { status: "Belum Terkirim", isi: {}, analisa: {} };
     const [y, m] = bulan.split("-"), kunci = H.terkunci(bulan, data.tanggalSimulasi);
-    const baris = data.indikator.filter((i) => !i.indeks || +m === 6 || +m === 12);
+    const baris = data.indikator, bisaIsiIndeks = +m === 6 || +m === 12;
     const tahun = Array.from(new Set([+y - 1, +y, +y + 1])), off = kunci ? " disabled" : "";
-    isi.innerHTML = `<div class="pembuka">${LATIHAN}<h1>Input laporan INM</h1><p>Isi numerator dan denumerator, simpan, periksa di Rekap, lalu kirim. Kepuasan pasien hanya muncul pada bulan Juni dan Desember.</p></div>
+    isi.innerHTML = `<div class="pembuka">${LATIHAN}<h1>Input laporan INM</h1><p>Isi numerator dan denumerator, simpan, periksa di Rekap, lalu kirim. Kepuasan pasien (nomor 13) diisi pada laporan Juni dan Desember.</p></div>
       <div class="saring"><label>Bulan<select id="bl">${BULAN.map((b, n) => `<option value="${String(n + 1).padStart(2, "0")}"${n + 1 === +m ? " selected" : ""}>${b}</option>`).join("")}</select></label>
         <label>Tahun<select id="th">${tahun.map((t) => `<option${t === +y ? " selected" : ""}>${t}</option>`).join("")}</select></label>
         <label>Tanggal hari ini (simulasi)<input type="date" id="tg" value="${data.tanggalSimulasi}"></label></div>
       <p class="ket-periode">Status: <b>${data.laporan[bulan] ? aman(l.status) : "Belum diisi"}</b>. ${kunci ? `Terkunci karena sudah lewat ${tanggal(H.batasKirim(bulan))}. Ubah tanggal simulasi untuk membukanya.` : `Bisa diubah sampai ${tanggal(H.batasKirim(bulan))}.`}</p>
       <form id="f" novalidate><div class="gulir"><table class="t-input"><thead><tr><th>No. dan indikator</th><th>Numerator</th><th>Denumerator</th><th class="angka">Capaian</th><th>Analisa dan tindak lanjut</th></tr></thead><tbody>
-      ${baris.map((i) => { const v = l.isi[i.kode] || [], a = l.analisa[i.kode] || {}; const sel = (n, t, x) => `<input type="number" min="0" step="${i.indeks ? "any" : 1}" inputmode="decimal" name="${i.kode}.${n}" aria-label="${t} ${aman(i.nama)}" value="${x == null ? "" : x}"${off}>`;
-        return `<tr data-k="${i.kode}"><th scope="row">${i.no}. ${aman(i.nama)}<span class="kecil">Target ${tTarget(i)}</span></th>${i.indeks ? `<td>${sel("n", "Indeks", v[0])}<span class="kecil">Indeks 25–100</span></td><td><span class="kecil">Tidak ada</span></td>` : `<td>${sel("n", "Numerator", v[0])}</td><td>${sel("d", "Denumerator", v[1])}</td>`}<td class="angka"><output></output></td>
+      ${baris.map((i) => { const v = l.isi[i.kode] || [], a = l.analisa[i.kode] || {}; const tutup = i.indeks && !bisaIsiIndeks; const sel = (n, t, x) => `<input type="number" min="0" step="${i.indeks ? "any" : 1}" inputmode="decimal" name="${i.kode}.${n}" aria-label="${t} ${aman(i.nama)}" value="${x == null ? "" : x}"${tutup ? " disabled" : off}>`;
+        return `<tr data-k="${i.kode}"><th scope="row">${i.no}. ${aman(i.nama)}<span class="kecil">Target ${tTarget(i)}</span></th>${i.indeks ? `<td>${sel("n", "Indeks", v[0])}<span class="kecil">${tutup ? "Diisi pada laporan Juni dan Desember" : "Indeks 25–100"}</span></td><td><span class="kecil">Tidak ada</span></td>` : `<td>${sel("n", "Numerator", v[0])}</td><td>${sel("d", "Denumerator", v[1])}</td>`}<td class="angka"><output></output></td>
         <td><details class="rinci"${a.analisa || a.rencana ? " open" : ""}><summary>${kunci ? "Lihat" : "Tulis"}</summary><label>Analisa capaian<textarea rows="3" name="${i.kode}.a"${off}>${aman(a.analisa)}</textarea></label><label>Rencana tindak lanjut<textarea rows="3" name="${i.kode}.r"${off}>${aman(a.rencana)}</textarea></label></details><p class="galat" role="alert"></p></td></tr>`; }).join("")}
       </tbody></table></div><p class="galat" id="g" role="alert"></p>
       <div class="aksi">${kunci ? "" : '<button class="tombol utama">Simpan</button>'}<a class="tombol" href="#inm/rekap" id="lanjut">Lanjutkan ke rekap</a>${!kunci && data.laporan[bulan] ? '<button class="tombol hapus" type="button" id="hps">Hapus laporan</button>' : ""}<button class="tombol" type="button" id="unduh">Unduh inm.js</button></div></form>`;
@@ -233,13 +233,13 @@
     const semua = daftarTriwulan().concat(daftarBulan());
     if (!semua.includes(rekapPeriode)) rekapPeriode = data.laporan[bulan] ? bulan : daftarBulan().slice(-1)[0];
     const p = rekapPeriode, q = p.includes("T"), bs = q ? H.bulanTriwulan(p) : [];
-    const xs = H.semuaInm(data, p).filter((x) => q || !x.indeks || ["06", "12"].includes(p.slice(5)));
-    const l = data.laporan[p], kunci = !q && H.terkunci(p, data.tanggalSimulasi), belum = q ? [] : xs.filter((x) => !l.isi[x.kode]);
+    const xs = H.semuaInm(data, p), semester = ["06", "12"].includes(p.slice(5));
+    const l = data.laporan[p], kunci = !q && H.terkunci(p, data.tanggalSimulasi), belum = q ? [] : xs.filter((x) => !l.isi[x.kode] && (!x.indeks || semester));
     const sel = (x, b) => { const v = data.laporan[b] && data.laporan[b].isi[x.kode]; return !v ? "–" : x.indeks ? angka(v[0], 1) : `${angka(v[0])} / ${angka(v[1])}`; };
     isi.innerHTML = `<div class="pembuka">${LATIHAN}<h1>Rekap INM</h1><p>Cocokkan setiap angka dengan lembar data sebelum mengirim laporan bulanan.</p></div>
       <div class="saring">${pilihPeriode("p", p)}</div>${q ? kurang(p) : `<p class="ket-periode">Status: <b>${aman(l.status)}</b>. Batas kirim ${tanggal(H.batasKirim(p))}.${belum.length ? ` Belum diisi: nomor ${belum.map((x) => x.no).join(", ")}.` : ""}</p>`}
       <div class="gulir"><table><thead><tr><th>No. dan indikator</th>${q ? bs.map((b) => `<th class="angka">${BULAN[+b.slice(5) - 1]}</th>`).join("") : ""}<th class="angka">${q ? "Gabungan" : "Num. / denum."}</th><th class="angka">Capaian</th><th class="angka">Target</th><th>Memenuhi</th></tr></thead><tbody>
-      ${xs.map((x) => `<tr><th scope="row">${x.no}. ${aman(x.nama)}</th>${bs.map((b) => `<td class="angka">${sel(x, b)}</td>`).join("")}<td class="angka">${x.indeks || x.num === null ? "–" : angka(x.num) + " / " + angka(x.denum)}</td><td class="angka">${tCapaian(x)}</td><td class="angka">${tTarget(x)}</td><td>${tStandar(x)}</td></tr>`).join("")}</tbody></table></div>
+      ${xs.map((x) => `<tr><th scope="row">${x.no}. ${aman(x.nama)}${x.indeks && !q && !semester ? '<span class="kecil">Dilaporkan pada Juni dan Desember</span>' : ""}</th>${bs.map((b) => `<td class="angka">${sel(x, b)}</td>`).join("")}<td class="angka">${x.indeks || x.num === null ? "–" : angka(x.num) + " / " + angka(x.denum)}</td><td class="angka">${tCapaian(x)}</td><td class="angka">${tTarget(x)}</td><td>${tStandar(x)}</td></tr>`).join("")}</tbody></table></div>
       <div class="aksi">${q || l.status === "Terkirim" || kunci ? "" : '<button class="tombol utama" type="button" id="kirim">Kirim</button>'}<a class="tombol" href="#inm/input">Kembali ke input</a></div>${kunci && l.status !== "Terkirim" ? '<p class="galat">Batas kirim sudah lewat menurut tanggal simulasi.</p>' : ""}`;
     $("#p").onchange = (e) => { rekapPeriode = e.target.value; if (!rekapPeriode.includes("T")) bulan = rekapPeriode; rekap(); App.labeli(); };
     if ($("#kirim")) $("#kirim").onclick = () => {
