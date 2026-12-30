@@ -222,3 +222,4 @@ button.hapus { border-color: var(--merah); color: var(--merah); }
   nav, .saring, .pita, .kabar { display: none !important; }
   .lapis, .batang, .batang i { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+input:disabled, textarea:disabled { background: #e8e9ee; border-color: #c3c4cc; color: #595a63; cursor: not-allowed; }
