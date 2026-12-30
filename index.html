@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard BSC dan INM Rumah Sakit</title>
+  <meta name="description" content="Dashboard evaluasi kinerja rumah sakit: Balanced Scorecard dan 13 Indikator Nasional Mutu dalam satu tempat.">
+  <link rel="icon" href="assets/ikon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="lewati" href="#isi">Langsung ke isi</a>
+  <div class="panel">
+    <header class="kepala">
+      <a class="logo" href="#bsc/ringkasan" aria-label="Beranda"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#232325"/><path d="M12 30h20M15 24h14M18 18h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="12" r="2" fill="#c4f25a"/></svg></a>
+      <nav id="nav"></nav>
+      <div class="saklar" id="saklar" role="group" aria-label="Pilih dashboard">
+        <a href="#inm/ringkasan" data-papan="inm"><span>Dashboard </span>INM</a>
+        <a href="#bsc/ringkasan" data-papan="bsc"><span>Dashboard </span>BSC</a>
+      </div>
+    </header>
+    <div id="pita-draf" class="pita" hidden></div>
+    <main id="isi" tabindex="-1"></main>
+    <footer class="kaki">
+      <p id="catatan-rs"></p>
+      <p>Cara menilai mengikuti Modul Pertemuan 6 dan 11 Evaluasi Kinerja Rumah Sakit (SAR767), Universitas Borneo Lestari.</p>
+    </footer>
+  </div>
+  <div id="kabar" class="kabar" role="status" aria-live="polite"></div>
+  <noscript>Dashboard ini memerlukan JavaScript.</noscript>
+  <script src="data/data.js"></script>
+  <script src="data/inm.js"></script>
+  <script src="assets/hitung.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/inm.js"></script>
+</body>
+</html>
