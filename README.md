@@ -53,6 +53,14 @@ Perubahan di halaman itu hanya tersimpan di browser Anda sampai `data.js` di-pus
 
 Repositori dan situs publik bisa dibaca siapa saja. Jangan memasukkan data pasien, nama karyawan, atau data internal RS yang belum boleh dibuka.
 
+## Kalkulator
+
+Halaman **Kalkulator** di Dashboard BSC menghitung KPI dari angka mentah dan menyimpan hasilnya otomatis sebagai draf di browser.
+
+- KPI BSC masuk ke **Ubah data** (`data/data.js`). Angka mentahnya disimpan di isian `mentah`.
+- Waktu tunggu rawat jalan masuk ke **Input laporan** dan **Rekap** INM pada bulan yang dipilih. Kepuasan pasien masuk ke Rekap triwulan. Keduanya ada di `data/inm.js`.
+- Bulan yang sudah terkunci tidak bisa diubah dari Kalkulator.
+
 ## Angka yang dipakai bersama
 
 Kepuasan pasien (C1) dan waktu tunggu rawat jalan (C2) di BSC diambil dari INM J4 dan J1 lewat isian `dariInm` di `data/data.js`. Triwulan yang dipakai diatur lewat `periodeBsc` di `data/inm.js`.
