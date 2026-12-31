@@ -42,6 +42,32 @@
     return n && n.capaian !== null ? { nilai: Math.round(n.capaian * 100) / 100, periode: namaPeriode(data.periodeBsc) } : null;
   };
 
+  /* ---------- dipakai Kalkulator di Dashboard BSC ----------
+     J1 disimpan per bulan. J4 disimpan sebagai survei triwulan, kecuali indeksnya sudah ada di laporan Juni atau Desember. */
+  const bulanBsc = () => H.bulanTriwulan(data.periodeBsc);
+  const indeksDiLaporan = () => { const l = data.laporan[bulanBsc()[2]]; return !!(l && l.isi.J4); };
+  App.triwulanInm = () => namaPeriode(data.periodeBsc);
+  App.bulanInm = () => bulanBsc().map((b) => ({ id: b, nama: namaPeriode(b), kunci: H.terkunci(b, data.tanggalSimulasi) }));
+  App.kunciInm = (kode, b) => (kode === "J4" ? indeksDiLaporan() && H.terkunci(bulanBsc()[2], data.tanggalSimulasi) : H.terkunci(b, data.tanggalSimulasi));
+  App.isiInm = (kode, b) => {
+    if (kode === "J4") { const s = data.kepuasan[data.periodeBsc]; return s ? [s.nilai, s.unsur] : null; }
+    return (data.laporan[b] && data.laporan[b].isi[kode]) || null;
+  };
+  App.simpanInm = (kode, b, [n, d], pesan) => {
+    if (kode === "J4") {
+      data.kepuasan[data.periodeBsc] = { nilai: n, unsur: d };
+      if (indeksDiLaporan()) { const l = data.laporan[bulanBsc()[2]]; l.isi.J4 = [Math.round((n / d) * 2500) / 100]; l.status = "Belum Terkirim"; }
+      rekapPeriode = data.periodeBsc;
+    } else {
+      const l = data.laporan[b] || (data.laporan[b] = { status: "", isi: {}, analisa: {} });
+      l.isi[kode] = [n, d]; l.status = "Belum Terkirim"; // laporan yang diubah perlu dikirim ulang
+      bulan = rekapPeriode = b;
+    }
+    simpan(pesan);
+  };
+  App.potretInm = () => JSON.stringify({ laporan: data.laporan, kepuasan: data.kepuasan });
+  App.pulihInm = (b, potret, pesan) => { Object.assign(data, JSON.parse(potret)); simpan(pesan); };
+
   const pilihPeriode = (id, v, hanyaTriwulan) => `<label>Periode<select id="${id}">${daftarTriwulan().concat(hanyaTriwulan ? [] : daftarBulan()).map((p) => `<option value="${p}"${p === v ? " selected" : ""}>${namaPeriode(p)}</option>`).join("")}</select></label>`;
   const kurang = (p) => { if (!p.includes("T") || lengkap(p)) return ""; return `<p class="ket-periode">${namaPeriode(p)} baru berisi ${H.bulanTriwulan(p).filter((b) => data.laporan[b]).length} dari 3 bulan.</p>`; };
   const u = (i) => (i.indeks ? "" : "%");

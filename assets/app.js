@@ -291,39 +291,6 @@
       </tbody></table></div>`;
   }
 
-  /* ---------- kalkulator ---------- */
-  const ALAT = [
-    { judul: "Efisiensi tempat tidur", ket: "Contoh awal: RSUD \"X\" triwulan III, Modul P4 h.5. Batas ideal memakai Depkes RI 2005.",
-      masukan: [["tt", "Jumlah tempat tidur", 100], ["hari", "Hari dalam periode", 92], ["hp", "Hari perawatan", 6900], ["keluar", "Pasien keluar (hidup + mati)", 1500], ["ld", "Jumlah lama dirawat", 6750]],
-      hitung: (v) => [["BOR", (v.hp / (v.tt * v.hari)) * 100, "%", 60, 85], ["AvLOS", v.ld / v.keluar, " hari", 6, 9], ["TOI", (v.tt * v.hari - v.hp) / v.keluar, " hari", 1, 3], ["BTO setara setahun", ((v.keluar / v.tt) * 365) / v.hari, " kali", 40, 50]] },
-    { judul: "Kepuasan dan waktu tunggu", ket: "Contoh awal: RSUD \"X\" triwulan III, Modul P4 h.3.",
-      masukan: [["unsur", "Rata-rata 9 unsur survei (1–4)", 3.2], ["cepat", "Pasien menunggu ≤ 60 menit", 316], ["obs", "Pasien diobservasi", 400]],
-      hitung: (v) => [["IKM", v.unsur * 25, "", 76.61, null], ["Kepatuhan waktu tunggu", (v.cepat / v.obs) * 100, "%", 80, null]] },
-    { judul: "Sumber daya manusia", ket: "Contoh awal: RSUD \"X\" tahun 2025, Modul P5 h.6.",
-      masukan: [["awal", "Karyawan awal tahun", 420], ["akhir", "Karyawan akhir tahun", 440], ["out", "Karyawan keluar", 52], ["latih", "Karyawan dengan pelatihan ≥ 20 jam", 230], ["jam", "Total jam pelatihan", 6160]],
-      hitung: (v) => [["Turnover", (v.out / ((v.awal + v.akhir) / 2)) * 100, "%", 5, 10], ["Cakupan pelatihan ≥ 20 jam", (v.latih / v.akhir) * 100, "%", 60, null], ["Rata-rata jam pelatihan", v.jam / v.akhir, " jam", 20, null]] },
-    { judul: "POBO", ket: "Isi dari laporan keuangan atau RBA. Batas 80% mengikuti contoh Modul P6 h.3.",
-      masukan: [["pend", "Pendapatan operasional (Rp)", ""], ["biaya", "Biaya operasional (Rp)", ""]],
-      hitung: (v) => [["POBO", (v.pend / v.biaya) * 100, "%", 80, null]] },
-  ];
-  function halamanKalkulator() {
-    isi.innerHTML = `<div class="pembuka"><h1>Kalkulator KPI</h1><p>Hitung KPI dari data mentah, lalu masukkan hasilnya sebagai realisasi di <a href="#bsc/ubah">Ubah data</a>. Angka di halaman ini tidak mengubah dashboard.</p></div>
-      ${ALAT.map((a, n) => `<section data-n="${n}"><h2>${a.judul}</h2><p>${aman(a.ket)}</p><div class="kisi">${a.masukan.map(([id, l, x]) => `<label>${l}<input type="number" step="any" min="0" inputmode="decimal" data-id="${id}" value="${x}"></label>`).join("")}</div><dl class="hasil" aria-live="polite"></dl></section>`).join("")}`;
-    $$("section[data-n]").forEach((s) => {
-      const a = ALAT[+s.dataset.n];
-      const hit = () => {
-        const v = {};
-        $$("input", s).forEach((i) => (v[i.dataset.id] = i.value === "" ? NaN : +i.value));
-        $("dl", s).innerHTML = a.hitung(v).map(([n, x, u, lo, hi]) => {
-          const ok = Number.isFinite(x);
-          const pas = ok && x >= lo && (hi === null || x <= hi);
-          return `<div><dt>${n}</dt><dd>${ok ? angka(x, n === "TOI" ? 2 : 1) + u : "–"}<span class="kecil">${ok ? (pas ? "Memenuhi" : x < lo ? "Di bawah" : "Di atas") + " acuan " : "Lengkapi angka di atas. Acuan "}${hi === null ? "≥ " + angka(lo) : angka(lo) + "–" + angka(hi)}${u}</span></dd></div>`;
-        }).join("");
-      };
-      s.oninput = hit; hit();
-    });
-  }
-
   /* ---------- ubah data ---------- */
   const BARU = "__baru";
   let kpiAktif = null, iniAktif = 0;
@@ -384,6 +351,8 @@
       const r = v.jenis === "rentang";
       const baru = { kode: v.kode, perspektif: v.perspektif, sasaran: v.sasaran, nama: v.nama, jenis: v.jenis, target: r ? null : num("target"), min: r ? num("min") : null, max: r ? num("max") : null, realisasi: num("realisasi"), satuan: v.satuan, skor: fk.skor.checked, peran: v.peran, rumus: v.rumus, acuan: v.acuan, sumber: v.sumber, periode: v.periode };
       if (k.dariInm) baru.dariInm = k.dariInm;
+      // Angka mentah dari Kalkulator hanya dipertahankan bila realisasinya tidak diganti di sini.
+      if (k.mentah && k.realisasi === baru.realisasi) baru.mentah = k.mentah;
       if (lama === BARU) data.kpi.push(baru);
       else {
         data.kpi[data.kpi.findIndex((x) => x.kode === lama)] = baru;
@@ -417,7 +386,7 @@
   }
 
   /* ---------- navigasi ---------- */
-  Object.assign(App.halaman.bsc, { ringkasan, peta: halamanPeta, kpi: halamanKpi, pohon: halamanPohon, inisiatif: halamanInisiatif, kalkulator: halamanKalkulator, ubah: halamanUbah });
+  Object.assign(App.halaman.bsc, { ringkasan, peta: halamanPeta, kpi: halamanKpi, pohon: halamanPohon, inisiatif: halamanInisiatif, ubah: halamanUbah });
   function tampil() {
     const [p, l] = location.hash.slice(1).split("/");
     papan = p === "inm" ? "inm" : "bsc";
@@ -429,7 +398,9 @@
     const aktif = $("#nav [aria-current]"), nav = $("#nav");
     nav.scrollLeft = aktif.offsetLeft - nav.offsetLeft - 16;
   }
-  Object.assign(App, { $, $$, aman, angka, salin, status, KATA, isi, kabari, kerangka, tampil, labeli, molekul, pembuka, hitungUlang });
+  Object.assign(App, { $, $$, aman, angka, salin, status, KATA, isi, kabari, kerangka, tampil, labeli, molekul, pembuka, hitungUlang, tulisTarget,
+    dataBsc: () => data, realisasi: (kode) => cari(kode).realisasi,
+    simpanKpi(kode, isian, pesan) { Object.assign(data.kpi.find((k) => k.kode === kode), isian); simpan(pesan); } });
   window.addEventListener("hashchange", () => {
     if (location.hash === "#isi") return;
     tampil(); window.scrollTo(0, 0); isi.focus({ preventScroll: true });

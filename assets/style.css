@@ -223,3 +223,25 @@ button.hapus { border-color: var(--merah); color: var(--merah); }
   .lapis, .batang, .batang i { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
 input:disabled, textarea:disabled { background: #e8e9ee; border-color: #c3c4cc; color: #595a63; cursor: not-allowed; }
+
+/* kalkulator */
+.kk-segmen { display: flex; flex-wrap: wrap; width: fit-content; background: #dfe0e6; border-radius: 14px; padding: 4px; }
+.kk-segmen button, .kk-chip button { min-height: 2.75rem; padding: .4rem 1rem; border: 0; border-radius: 11px; background: none; color: var(--tinta); font: 700 .9375rem/1.2 "Host Grotesk", sans-serif; cursor: pointer; }
+.kk-segmen button:hover { background: #cfd0d8; } .kk-segmen button[aria-pressed="true"] { background: var(--tinta); color: #fff; }
+.kk-chip { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+.kk-chip button { background: #fff; font-weight: 500; } .kk-chip button:hover { background: var(--lap-1); } .kk-chip button[aria-pressed="true"] { background: var(--lap-2); font-weight: 700; }
+.kk-bulan { width: fit-content; margin-bottom: 1rem; }
+.kk-kalimat > p:not(.kecil) { font-size: clamp(1.25rem, 1rem + 1.1vw, 1.75rem); font-weight: 500; line-height: 2.4; max-width: none; margin-bottom: .75rem; }
+.kk-kalimat input[data-id] { display: inline-block; width: 8.5rem; min-height: 3.25rem; margin: 0 .2rem; text-align: center; font-size: 1em; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--lap-1); border-color: var(--aksen); }
+.kk-kalimat input[data-id="pend"], .kk-kalimat input[data-id="biaya"] { width: 13rem; }
+.kk-kalimat input::placeholder { color: #77717f; font-weight: 400; } .kk-kalimat input[aria-invalid="true"] { border: 2px solid var(--merah); }
+.kk-kalimat .aksi { align-items: center; gap: .75rem 1.5rem; } .kk-kalimat .aksi .tombol { border-color: var(--garis); color: var(--tinta); }
+.kk-hasil { background: var(--tinta); color: #fff; border-radius: 18px; padding: 1.5rem; margin-top: 1rem; display: grid; grid-template-columns: auto 1fr; gap: .5rem 2rem; align-items: center; justify-items: start; }
+.kk-nama { grid-column: 1 / -1; font-weight: 700; } .kk-besar { grid-row: 2 / span 2; color: var(--lime); font-size: clamp(3rem, 1.5rem + 4.5vw, 5rem); font-weight: 700; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.kk-besar ~ * { grid-column: 2; } .kk-hasil .status { background: #fff; border-radius: 99px; padding: .25rem .75rem; font-size: 1rem; } .kk-galat { color: #ffb3ad; font-weight: 700; }
+.kk-simpan { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-top: 1rem; min-height: 2.75rem; }
+@media (max-width: 46rem) {
+  .kk-segmen { width: 100%; } .kk-segmen button { flex: 1 1 auto; padding-inline: .6rem; }
+  .kk-kalimat > p:not(.kecil) { line-height: 3; } .kk-kalimat input[data-id] { width: 6.5rem; }
+  .kk-hasil { grid-template-columns: minmax(0, 1fr); } .kk-besar { grid-row: auto; } .kk-besar ~ * { grid-column: 1; }
+}
