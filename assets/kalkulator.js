@@ -8,7 +8,8 @@
   // {id} di dalam kalimat menjadi kotak isian.
   const KPI = {
     K1: { kal: "Pendapatan operasional Rp {pend} dan biaya operasional Rp {biaya}.", f: (v) => (v.pend / v.biaya) * 100 },
-    K2: { kal: "Piutang dibayar rata-rata {lama} hari setelah ditagih.", f: (v) => v.lama },
+    K3: { kal: "Pendapatan layanan Rp {pend} dan total belanja, termasuk investasi, Rp {belanja}.", f: (v) => (v.pend / v.belanja) * 100 },
+    K2: { kal: "Piutang usaha Rp {piutang} dan pendapatan usaha setahun Rp {usaha}.", f: (v) => (v.piutang / v.usaha) * 360 },
     I1: { kal: "Ada {hp} hari perawatan pada {tt} tempat tidur selama {hari} hari.", f: (v) => (v.hp / (v.tt * v.hari)) * 100 },
     I2: { kal: "Jumlah lama dirawat {ld} hari untuk {keluar} pasien keluar (hidup + mati).", f: (v) => v.ld / v.keluar },
     I3: { kal: "Ada {tt} tempat tidur selama {hari} hari, {hp} hari perawatan, dan {keluar} pasien keluar (hidup + mati).", f: (v) => (v.tt * v.hari - v.hp) / v.keluar },
@@ -23,7 +24,7 @@
     J1: { kal: "Dari {d} pasien rawat jalan yang diobservasi, {n} menunggu ≤ 60 menit.", f: (v) => (v.n / v.d) * 100, bagian: ["n", "d"], hlm: 50 },
     J4: { kal: "Total nilai survei {n} dari {d} unsur yang terisi.", f: (v) => (v.n / v.d) * 25, hlm: 62 },
   };
-  const NAMA = { pend: "Pendapatan operasional", biaya: "Biaya operasional", lama: "Rata-rata hari penagihan", hp: "Hari perawatan", tt: "Jumlah tempat tidur", hari: "Hari dalam periode", ld: "Jumlah lama dirawat", keluar: "Pasien keluar", akhir: "Karyawan akhir tahun", awal: "Karyawan awal tahun", out: "Karyawan keluar", latih: "Karyawan terlatih minimal 20 jam", jam: "Total jam pelatihan", unit: "Total unit layanan", rme: "Unit yang memakai RME", n: "Numerator", d: "Denominator", nilai: "Realisasi" };
+  const NAMA = { pend: "Pendapatan layanan atau operasional", biaya: "Biaya operasional", belanja: "Total belanja", piutang: "Piutang usaha", usaha: "Pendapatan usaha setahun", hp: "Hari perawatan", tt: "Jumlah tempat tidur", hari: "Hari dalam periode", ld: "Jumlah lama dirawat", keluar: "Pasien keluar", akhir: "Karyawan akhir tahun", awal: "Karyawan awal tahun", out: "Karyawan keluar", latih: "Karyawan terlatih minimal 20 jam", jam: "Total jam pelatihan", unit: "Total unit layanan", rme: "Unit yang memakai RME", n: "Numerator", d: "Denominator", nilai: "Realisasi" };
 
   function item(k) {
     const r = k.dariInm ? INM[k.dariInm] : KPI[k.kode] || { kal: "Realisasinya {nilai}.", f: (v) => v.nilai };

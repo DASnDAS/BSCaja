@@ -233,7 +233,7 @@ input:disabled, textarea:disabled { background: #e8e9ee; border-color: #c3c4cc; 
 .kk-bulan { width: fit-content; margin-bottom: 1rem; }
 .kk-kalimat > p:not(.kecil) { font-size: clamp(1.25rem, 1rem + 1.1vw, 1.75rem); font-weight: 500; line-height: 2.4; max-width: none; margin-bottom: .75rem; }
 .kk-kalimat input[data-id] { display: inline-block; width: 8.5rem; min-height: 3.25rem; margin: 0 .2rem; text-align: center; font-size: 1em; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--lap-1); border-color: var(--aksen); }
-.kk-kalimat input[data-id="pend"], .kk-kalimat input[data-id="biaya"] { width: 13rem; }
+.kk-kalimat input:is([data-id="pend"], [data-id="biaya"], [data-id="belanja"], [data-id="piutang"], [data-id="usaha"]) { width: 13rem; }
 .kk-kalimat input::placeholder { color: #77717f; font-weight: 400; } .kk-kalimat input[aria-invalid="true"] { border: 2px solid var(--merah); }
 .kk-kalimat .aksi { align-items: center; gap: .75rem 1.5rem; } .kk-kalimat .aksi .tombol { border-color: var(--garis); color: var(--tinta); }
 .kk-hasil { background: var(--tinta); color: #fff; border-radius: 18px; padding: 1.5rem; margin-top: 1rem; display: grid; grid-template-columns: auto 1fr; gap: .5rem 2rem; align-items: center; justify-items: start; }
@@ -242,6 +242,6 @@ input:disabled, textarea:disabled { background: #e8e9ee; border-color: #c3c4cc; 
 .kk-simpan { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-top: 1rem; min-height: 2.75rem; }
 @media (max-width: 46rem) {
   .kk-segmen { width: 100%; } .kk-segmen button { flex: 1 1 auto; padding-inline: .6rem; }
-  .kk-kalimat > p:not(.kecil) { line-height: 3; } .kk-kalimat input[data-id] { width: 6.5rem; }
+  .kk-kalimat > p:not(.kecil) { line-height: 3; } .kk-kalimat input[data-id]:not([data-id="pend"], [data-id="biaya"], [data-id="belanja"], [data-id="piutang"], [data-id="usaha"]) { width: 6.5rem; }
   .kk-hasil { grid-template-columns: minmax(0, 1fr); } .kk-besar { grid-row: auto; } .kk-besar ~ * { grid-column: 1; }
 }
