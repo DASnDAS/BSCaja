@@ -90,11 +90,12 @@ Laporan INM terkunci setelah tanggal 10 bulan berikutnya. Untuk latihan, tanggal
 
 RSUD "X" adalah rumah sakit fiktif dari modul. Bagian berikut bukan dari modul dan perlu ditinjau kelompok:
 
-- panah cakupan pelatihan ke lama penagihan piutang;
+- panah cakupan pelatihan ke periode penagihan piutang;
 - cabang biaya operasional pada pohon POBO;
 - inisiatif untuk waktu tunggu rawat jalan;
-- label lead/lag selain POBO, IKM, pelatihan, RME, dan turnover;
-- rumus lama penagihan piutang.
+- label lead/lag selain POBO, IKM, pelatihan, RME, dan turnover.
+
+CRR belum punya realisasi karena modul tidak memuat angkanya. Definisi CRR berbeda antar-RS, jadi rumus dan targetnya perlu disesuaikan. CRR tidak masuk skor.
 
 TOI dan BTO berasal dari data triwulan III, sedangkan KPI lain data tahun 2025. Karena itu keduanya tidak masuk skor.
 
